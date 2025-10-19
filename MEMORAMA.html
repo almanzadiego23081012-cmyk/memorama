@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Memorama: Voz Activa y Pasiva</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-image: url('fondo.jpg');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            backdrop-filter: blur(4px);
+        }
+
+        h1 {
+            margin-top: 20px;
+            text-shadow: 2px 2px 6px #000;
+        }
+
+        .descripcion,
+        .indicaciones {
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 10px;
+            padding: 10px 20px;
+            text-align: center;
+            max-width: 80%;
+            margin-bottom: 10px;
+        }
+
+        .info {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+            background: rgba(0, 0, 0, 0.4);
+            padding: 10px 20px;
+            border-radius: 10px;
+        }
+
+        .tablero {
+            display: grid;
+            grid-template-columns: repeat(6, 140px);
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .carta {
+            width: 140px;
+            height: 200px;
+            perspective: 1000px;
+            cursor: pointer;
+            position: relative;
+            transform: scale(1);
+            transition: transform 0.2s ease;
+        }
+
+        .carta:hover {
+            transform: scale(1.03);
+        }
+
+        .cara {
+            width: 100%;
+            height: 100%;
+            border-radius: 10px;
+            backface-visibility: hidden;
+            transition: transform 0.6s;
+            position: absolute;
+            transform-style: preserve-3d;
+            overflow: hidden;
+        }
+
+        .frente {
+            background: #ffffffa6;
+            color: #000;
+            transform: rotateY(150deg);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+
+            border: 2px solid #ccc;
+            font-size: 14px;
+        }
+
+        .frente img {
+            width: 90px;
+            height: 90px;
+            border-radius: 8px;
+            margin-bottom: 5px;
+            object-fit: cover;
+        }
+
+        .atras {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            border-radius: 10px;
+            font-size: 15px;
+        }
+
+        .pasiva {
+            background-color: #1e90ff;
+        }
+
+        .activa {
+            background-color: #ff7f50;
+        }
+
+        .carta.volteada .frente {
+            transform: rotateY(0deg);
+        }
+
+        .carta.volteada .atras {
+            transform: rotateY(180deg);
+        }
+
+        /* 💚 Animación de acierto */
+        .par-correcto {
+            animation: acierto 0.6s ease;
+        }
+
+        @keyframes acierto {
+            0% {
+                box-shadow: 0 0 0px #00ff00;
+            }
+
+            50% {
+                box-shadow: 0 0 20px #00ff00;
+            }
+
+            100% {
+                box-shadow: 0 0 0px #00ff00;
+            }
+        }
+
+        /* ❤️ Animación de error */
+        .error {
+            animation: errorShake 0.4s ease;
+        }
+
+        @keyframes errorShake {
+            0% {
+                transform: translateX(0);
+            }
+
+            20% {
+                transform: translateX(-6px);
+            }
+
+            40% {
+                transform: translateX(6px);
+            }
+
+            60% {
+                transform: translateX(-6px);
+            }
+
+            80% {
+                transform: translateX(6px);
+            }
+
+            100% {
+                transform: translateX(0);
+            }
+        }
+
+        button {
+            margin-top: 10px;
+            padding: 10px 25px;
+            border: none;
+            border-radius: 8px;
+            background-color: #00aaff;
+            color: white;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background 0.3s;
+        }
+
+        button:hover {
+            background-color: #0088cc;
+        }
+
+        footer {
+            margin-top: 20px;
+            padding: 10px;
+            font-size: 13px;
+            background: rgba(0, 0, 0, 0.5);
+            width: 100%;
+            text-align: center;
+        }
+
+        #mensajeFinal {
+            display: none;
+            background: rgba(0, 0, 0, 0.85);
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            position: fixed;
+            top: 40%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #fff;
+            font-size: 18px;
+            box-shadow: 0 0 20px #00ff88;
+            width: 90%;
+            max-width: 400px;
+        }
+
+        #mensajeFinal button {
+            display: inline-block;
+            margin: 10px;
+            background-color: #0077cc;
+        }
+
+        #mensajeFinal button:hover {
+            background-color: #0099ff;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>🎯 Memorama: Voz Activa y Pasiva</h1>
+    <p class="descripcion">
+        Este memorama te ayudará a identificar y relacionar oraciones en voz activa y pasiva en inglés.
+    </p>
+    <p class="indicaciones">
+        🔹 Da clic en las cartas para descubrir las frases.<br>
+        🔹 Empareja la oración pasiva con su forma activa.<br>
+        🔹 ¡Intenta obtener la mejor puntuación posible!
+    </p>
+
+    <div class="info">
+        <div>👤 Jugador: <span id="jugador"></span></div>
+        <div>⏱️ Tiempo: <span id="tiempo">0</span>s</div>
+        <div>🔄 Intentos: <span id="intentos">0</span></div>
+        <div>⭐ Puntuación: <span id="puntuacion">0</span></div>
+    </div>
+
+    <div class="tablero" id="tablero"></div>
+    <button id="reiniciar">Reiniciar</button>
+    <div id="mensajeFinal"></div>
+    <footer>© 2025 Todos los derechos reservados.</footer>
+
+    <script>
+        // 🔹 Pedir el nombre SIEMPRE al iniciar
+        let nombreUsuario = "";
+        do {
+            nombreUsuario = prompt("👋 ¡Bienvenido! Ingresa tu nombre para comenzar:");
+        } while (!nombreUsuario || nombreUsuario.trim() === "");
+        document.getElementById("jugador").textContent = nombreUsuario.trim();
+
+        const frases = [
+            { id: 1, texto: "The cake was eaten by John", tipo: "pasiva", img: "https://cdn-icons-png.flaticon.com/512/1046/1046784.png" },
+            { id: 1, texto: "John ate the cake", tipo: "activa", img: "https://cdn-icons-png.flaticon.com/512/1046/1046784.png" },
+            { id: 2, texto: "The house was built by them", tipo: "pasiva", img: "https://cdn-icons-png.flaticon.com/512/2965/2965567.png" },
+            { id: 2, texto: "They built the house", tipo: "activa", img: "https://cdn-icons-png.flaticon.com/512/2965/2965567.png" },
+            { id: 3, texto: "The song was written by Mary", tipo: "pasiva", img: "https://cdn-icons-png.flaticon.com/512/727/727245.png" },
+            { id: 3, texto: "Mary wrote the song", tipo: "activa", img: "https://cdn-icons-png.flaticon.com/512/727/727245.png" },
+            { id: 4, texto: "The car was repaired by Tom", tipo: "pasiva", img: "https://cdn-icons-png.flaticon.com/512/2972/2972185.png" },
+            { id: 4, texto: "Tom repaired the car", tipo: "activa", img: "https://cdn-icons-png.flaticon.com/512/2972/2972185.png" },
+            { id: 5, texto: "The door was opened by me", tipo: "pasiva", img: "https://cdn-icons-png.flaticon.com/512/263/263115.png" },
+            { id: 5, texto: "I opened the door", tipo: "activa", img: "https://cdn-icons-png.flaticon.com/512/263/263115.png" },
+            { id: 6, texto: "The book was read by her", tipo: "pasiva", img: "https://cdn-icons-png.flaticon.com/512/29/29302.png" },
+            { id: 6, texto: "She read the book", tipo: "activa", img: "https://cdn-icons-png.flaticon.com/512/29/29302.png" },
+        ];
+
+        let cartas = frases.sort(() => Math.random() - 0.5);
+        const tablero = document.getElementById("tablero");
+        const tiempoEl = document.getElementById("tiempo");
+        const intentosEl = document.getElementById("intentos");
+        const puntuacionEl = document.getElementById("puntuacion");
+        const reiniciarBtn = document.getElementById("reiniciar");
+        const mensajeFinal = document.getElementById("mensajeFinal");
+
+        let primera = null;
+        let bloqueo = false;
+        let intentos = 0;
+        let puntuacion = 0;
+        let tiempo = 0;
+        let timer;
+
+        function iniciarTiempo() {
+            clearInterval(timer);
+            tiempo = 0;
+            timer = setInterval(() => { tiempo++; tiempoEl.textContent = tiempo; }, 1000);
+        }
+
+        function crearCartas() {
+            tablero.innerHTML = "";
+            cartas.forEach((carta) => {
+                const el = document.createElement("div");
+                el.classList.add("carta");
+                el.innerHTML = `
+      <div class="cara frente">
+        <img src="${carta.img}" alt="Imagen"><p>${carta.texto}</p>
+      </div>
+      <div class="cara atras ${carta.tipo}">${carta.tipo === "pasiva" ? "Passive Voice" : "Active Voice"}</div>`;
+                el.addEventListener("click", () => voltearCarta(el, carta));
+                tablero.appendChild(el);
+            });
+        }
+
+        function voltearCarta(cartaEl, carta) {
+            if (bloqueo || cartaEl.classList.contains("volteada")) return;
+            cartaEl.classList.add("volteada");
+            if (!primera) { primera = { el: cartaEl, data: carta }; return; }
+            intentos++; intentosEl.textContent = intentos; bloqueo = true;
+            if (primera.data.id === carta.id && primera.data.tipo !== carta.tipo) {
+                puntuacion += 10; puntuacionEl.textContent = puntuacion;
+                cartaEl.classList.add("par-correcto");
+                primera.el.classList.add("par-correcto");
+                setTimeout(() => {
+                    cartaEl.style.visibility = "hidden"; primera.el.style.visibility = "hidden";
+                    bloqueo = false; primera = null; verificarGanador();
+                }, 700);
+            } else {
+                puntuacion -= 2; puntuacionEl.textContent = puntuacion;
+                cartaEl.classList.add("error");
+                primera.el.classList.add("error");
+                setTimeout(() => {
+                    cartaEl.classList.remove("error", "volteada");
+                    primera.el.classList.remove("error", "volteada");
+                    bloqueo = false; primera = null;
+                }, 800);
+            }
+        }
+
+        function verificarGanador() {
+            const visibles = document.querySelectorAll(".carta:not([style*='hidden'])");
+            if (visibles.length === 0) {
+                clearInterval(timer);
+                mensajeFinal.innerHTML = `
+      🎉 ¡Felicidades ${nombreUsuario}!<br>
+      Has completado el memorama en <strong>${tiempo}</strong> segundos,<br>
+      con <strong>${intentos}</strong> intentos y una puntuación de <strong>${puntuacion}</strong>.<br><br>
+      💬 Vuelve a intentarlo.<br><br>
+      <button id="btnReintentar">🔁 Volver a intentarlo</button>
+      <button id="btnSalir">🚪 Salir</button>`;
+                mensajeFinal.style.display = "block";
+                document.getElementById("btnReintentar").onclick = () => {
+                    mensajeFinal.style.display = "none"; reiniciarJuego();
+                };
+                document.getElementById("btnSalir").onclick = () => {
+                    window.location.href = "https://www.google.com";
+                };
+            }
+        }
+
+        function reiniciarJuego() {
+            cartas.sort(() => Math.random() - 0.5);
+            intentos = 0; puntuacion = 0;
+            intentosEl.textContent = 0; puntuacionEl.textContent = 0;
+            mensajeFinal.style.display = "none";
+            iniciarTiempo(); crearCartas();
+        }
+
+        reiniciarBtn.addEventListener("click", reiniciarJuego);
+        iniciarTiempo(); crearCartas();
+    </script>
+</body>
+
+</html>
